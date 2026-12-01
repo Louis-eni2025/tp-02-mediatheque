@@ -83,6 +83,7 @@
                     </dependency>
                 </dependencies>
                 <configuration>
+                    <mutationThreshold>80</mutationThreshold>
                     <targetClasses>
                         <param>fr.tilleuls.mediatheque.*</param>
                     </targetClasses>

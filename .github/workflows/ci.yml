@@ -73,3 +73,20 @@ jobs:
           severity: HIGH,CRITICAL
           ignore-unfixed: true
           exit-code: '1'
+  mutation:
+    needs: tests-unitaires
+    runs-on: ubuntu-latest
+    steps:
+        - uses: actions/checkout@v7
+        - uses: actions/setup-java@v6
+          with:
+            distribution: temurin
+            java-version: '21'
+            cache: maven
+        - name: Tests de mutation (PIT)
+          run: ./mvnw -B org.pitest:pitest-maven:mutation
+        - name: Upload Pitest Report Artifact
+          uses: actions/upload-artifact@v4
+          with:
+            name: pitest-report
+            path: target/pit-reports
