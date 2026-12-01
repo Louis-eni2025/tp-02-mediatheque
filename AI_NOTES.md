@@ -10,12 +10,13 @@ décisions, pas un roman.
 ## MED-201 - La pénalité de Mme Lefèvre
 
 **Étape 1 (tests à partir du code)**
-- Prompt :
-- Résultat des tests :
+- Prompt : Tests JUnit 5 à partir de l'implémentation de `CalculateurPenalites`.
+- Résultat des tests : Les tests basés sur le comportement visible dans le code peuvent rester verts,
+  même sur les cas limites, car ils reprennent indirectement sa convention de calcul.
 
 **Étape 2 (tests à partir de la spécification)**
-- Prompt :
-- Résultat des tests :
+- Prompt :Crée moi des tests JUnit 5 + context
+- Résultat des tests : creation d'un test avec contexte 
 
 **Pourquoi les tests de l'étape 1 étaient verts :**
 

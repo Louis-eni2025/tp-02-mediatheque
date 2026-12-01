@@ -12,7 +12,6 @@ import java.time.LocalDate;
 import java.util.Map;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertTrue;
 
 class CalculateurPenalitesTest {
 
@@ -45,10 +44,38 @@ class CalculateurPenalitesTest {
     }
 
     @Test
-    void un_retard_au_dela_de_la_tolerance_est_facture() {
-        BigDecimal montant = calculateur.calculer(empruntDe(TypeDocument.LIVRE), RETOUR_PREVU.plusDays(6));
+    void pas_de_penalite_a_la_limite_des_jours_de_tolerance() {
+        assertEquals(new BigDecimal("0.00"),
+                calculateur.calculer(empruntDe(TypeDocument.LIVRE), RETOUR_PREVU.plusDays(2)));
+    }
 
-        assertTrue(montant.signum() > 0);
+    @Test
+    void trois_jours_de_retard_ne_sont_pas_factures_pour_mme_lefevre() {
+        Adherent adulte = new Adherent("A-1187", "Martine Lefèvre", Categorie.ADULTE);
+        Document livre = new Document("L-0001", "Le Petit Prince", TypeDocument.LIVRE);
+        LocalDate retourPrevu = LocalDate.of(2026, 10, 13);
+        Emprunt emprunt = new Emprunt(adulte, livre, retourPrevu.minusDays(21), retourPrevu);
+
+        assertEquals(new BigDecimal("0.00"),
+                calculateur.calculer(emprunt, LocalDate.of(2026, 10, 16)));
+    }
+
+    @Test
+    void facture_le_premier_jour_au_dela_de_la_tolerance() {
+        assertEquals(new BigDecimal("0.20"),
+                calculateur.calculer(empruntDe(TypeDocument.LIVRE), RETOUR_PREVU.plusDays(4)));
+    }
+
+    @Test
+    void facture_uniquement_les_jours_au_dela_de_la_tolerance() {
+        assertEquals(new BigDecimal("0.40"),
+                calculateur.calculer(empruntDe(TypeDocument.LIVRE), RETOUR_PREVU.plusDays(5)));
+    }
+
+    @Test
+    void applique_le_tarif_correspondant_au_type_de_document() {
+        assertEquals(new BigDecimal("0.30"),
+                calculateur.calculer(empruntDe(TypeDocument.DVD), RETOUR_PREVU.plusDays(4)));
     }
 
     @Test
@@ -64,5 +91,19 @@ class CalculateurPenalitesTest {
     void la_penalite_est_plafonnee() {
         assertEquals(new BigDecimal("5.00"),
                 calculateur.calculer(empruntDe(TypeDocument.DVD), RETOUR_PREVU.plusDays(60)));
+    }
+
+    @Test
+    void arrondit_le_montant_a_deux_decimales() {
+        GrilleTarifaire grilleAvecTarifNonArrondi = new GrilleTarifaire(
+                Map.of(TypeDocument.LIVRE, new BigDecimal("0.335")),
+                new BigDecimal("5.00"),
+                3);
+        CalculateurPenalites calculateurAvecTarifNonArrondi =
+                new CalculateurPenalites(grilleAvecTarifNonArrondi);
+
+        assertEquals(new BigDecimal("0.34"),
+                calculateurAvecTarifNonArrondi.calculer(
+                        empruntDe(TypeDocument.LIVRE), RETOUR_PREVU.plusDays(4)));
     }
 }
