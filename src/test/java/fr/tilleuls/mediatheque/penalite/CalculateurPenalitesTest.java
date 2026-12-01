@@ -50,6 +50,16 @@ class CalculateurPenalitesTest {
     }
 
     @Test
+    void pas_de_penalite_au_seuil_exact_meme_si_le_tarif_est_absent() {
+        GrilleTarifaire grilleSansTarif = new GrilleTarifaire(
+                Map.of(), new BigDecimal("5.00"), 3);
+        CalculateurPenalites calculateurSansTarif = new CalculateurPenalites(grilleSansTarif);
+
+        assertEquals(new BigDecimal("0.00"),
+                calculateurSansTarif.calculer(empruntDe(TypeDocument.LIVRE), RETOUR_PREVU.plusDays(3)));
+    }
+
+    @Test
     void trois_jours_de_retard_ne_sont_pas_factures_pour_mme_lefevre() {
         Adherent adulte = new Adherent("A-1187", "Martine Lefèvre", Categorie.ADULTE);
         Document livre = new Document("L-0001", "Le Petit Prince", TypeDocument.LIVRE);
